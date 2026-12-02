@@ -99,15 +99,6 @@ function alihkan(ke: string) {
 const USERS_LAMA = /^\/(?:e\/[^/]+\/)?(?:admin\/)?users\/?$/;
 
 export async function proxy(request: NextRequest) {
-  // Penanda dibaca langsung dari tabel, tanpa peta: pemeriksaan "Aktif" tepat
-  // setelah Hubungkan berjalan di instans lain yang petanya belum tahu host ini.
-  if (request.nextUrl.pathname === PENANDA_PATH) {
-    const eventId = await eventIdForHost(hostOf(request)).catch(() => null);
-    return eventId
-      ? Response.json({ event_id: eventId }, { headers: { "Cache-Control": "no-store" } })
-      : new NextResponse("Halaman tidak ditemukan.", { status: 404 });
-  }
-
   if (request.nextUrl.pathname === PENANDA_PENDEK) {
     const domainId = await idDomainPendek(hostOf(request)).catch(() => null);
     return domainId
@@ -115,7 +106,8 @@ export async function proxy(request: NextRequest) {
       : new NextResponse("Halaman tidak ditemukan.", { status: 404 });
   }
 
-  // Domain short link (Workspace > Domains): host ini HANYA melayani tautan.
+  // Domain short link (Workspace > Domains): host ini HANYA melayani tautan,
+  // juga penanda domain klien di bawah tidak dijawab di sini (temuan QA M1).
   // Setiap path ditulis ulang ke satu route yang mencari kodenya; halaman
   // Tally lain (admin, halaman acara) tidak pernah terbuka di host ini.
   const pendek = (await petaPendek().catch(() => null))?.get(hostOf(request));
@@ -132,6 +124,15 @@ export async function proxy(request: NextRequest) {
     if (request.nextUrl.searchParams.has(PENANDA_QR)) headers.set(HEADER_QR_PENDEK, "1");
     else headers.delete(HEADER_QR_PENDEK);
     return NextResponse.rewrite(tujuan, { request: { headers } });
+  }
+
+  // Penanda dibaca langsung dari tabel, tanpa peta: pemeriksaan "Aktif" tepat
+  // setelah Hubungkan berjalan di instans lain yang petanya belum tahu host ini.
+  if (request.nextUrl.pathname === PENANDA_PATH) {
+    const eventId = await eventIdForHost(hostOf(request)).catch(() => null);
+    return eventId
+      ? Response.json({ event_id: eventId }, { headers: { "Cache-Control": "no-store" } })
+      : new NextResponse("Halaman tidak ditemukan.", { status: 404 });
   }
 
   // Domain klien (Pengaturan > Acara > Alamat halaman acara). Peta host diambil
