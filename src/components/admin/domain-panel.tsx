@@ -38,7 +38,7 @@ function tanpaSkema(url: string) {
   return url.replace(/^https?:\/\//, "");
 }
 
-function Catatan({ tone, children }: { tone: "error" | "warning"; children: ReactNode }) {
+export function Catatan({ tone, children }: { tone: "error" | "warning"; children: ReactNode }) {
   return (
     <p className={cx("flex items-start gap-2 rounded-md p-3 text-body-medium text-on-surface", tone === "error" ? "bg-error-soft" : "bg-warning-soft")}>
       {tone === "error" ? <WarningCircle size={16} weight="fill" className="mt-0.5 shrink-0 text-error" /> : <Warning size={16} weight="fill" className="mt-0.5 shrink-0 text-warning" />}
@@ -66,7 +66,7 @@ function Langkah({ k, title, children }: { k: Tanda; title: string; children?: R
   );
 }
 
-function KartuRecord({ record, onCopy }: { record: RecordDns; onCopy: (label: string, value: string) => void }) {
+export function KartuRecord({ record, onCopy }: { record: RecordDns; onCopy: (label: string, value: string) => void }) {
   const baris: [string, string][] = [["Type", record.type], ["Name", record.name], ["Value", record.value]];
   return (
     <div className="overflow-hidden rounded-md border border-outline-variant">

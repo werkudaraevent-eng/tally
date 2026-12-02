@@ -6,6 +6,8 @@ import { domainMap, eventIdForHost, PENANDA_PATH } from "@/lib/domain-klien/simp
 import { productionSiteOrigin } from "@/lib/domain-klien/situs";
 import { messagingAllowlist } from "@/lib/pesan/alamat";
 import { alamatSlugBaru, SKRIP_SW_PENSIUN, swSlugLama } from "@/lib/slug-lama";
+import { PENANDA_QR } from "@/lib/tautan-pendek/aturan";
+import { HEADER_DOMAIN_PENDEK, HEADER_KODE_PENDEK, HEADER_QR_PENDEK, idDomainPendek, PENANDA_PENDEK, petaPendek } from "@/lib/tautan-pendek/server";
 import { slugLamaMap } from "@/lib/slug-lama-peta";
 
 /**
@@ -106,6 +108,32 @@ export async function proxy(request: NextRequest) {
       : new NextResponse("Halaman tidak ditemukan.", { status: 404 });
   }
 
+  if (request.nextUrl.pathname === PENANDA_PENDEK) {
+    const domainId = await idDomainPendek(hostOf(request)).catch(() => null);
+    return domainId
+      ? Response.json({ domain_id: domainId }, { headers: { "Cache-Control": "no-store" } })
+      : new NextResponse("Halaman tidak ditemukan.", { status: 404 });
+  }
+
+  // Domain short link (Workspace > Domains): host ini HANYA melayani tautan.
+  // Setiap path ditulis ulang ke satu route yang mencari kodenya; halaman
+  // Tally lain (admin, halaman acara) tidak pernah terbuka di host ini.
+  const pendek = (await petaPendek().catch(() => null))?.get(hostOf(request));
+  if (pendek) {
+    const tujuan = request.nextUrl.clone();
+    tujuan.pathname = "/api/tautan-pendek";
+    tujuan.search = "";
+    // Route hasil rewrite tetap melihat URL asli, jadi kode dan penanda QR
+    // dikirim lewat header yang hanya boleh ditulis di sini.
+    const headers = new Headers(request.headers);
+    headers.delete(HOST_SLUG_HEADER);
+    headers.set(HEADER_DOMAIN_PENDEK, pendek.id);
+    headers.set(HEADER_KODE_PENDEK, request.nextUrl.pathname.slice(1));
+    if (request.nextUrl.searchParams.has(PENANDA_QR)) headers.set(HEADER_QR_PENDEK, "1");
+    else headers.delete(HEADER_QR_PENDEK);
+    return NextResponse.rewrite(tujuan, { request: { headers } });
+  }
+
   // Domain klien (Pengaturan > Acara > Alamat halaman acara). Peta host diambil
   // dari event_domains dan disimpan sebentar (src/lib/domain-klien/simpan.ts);
   // tanpa domain klien semuanya berjalan seperti sebelum fitur ini ada.
@@ -186,6 +214,9 @@ export async function proxy(request: NextRequest) {
   const teruskan = () => {
     const headers = new Headers(request.headers);
     headers.delete(HOST_SLUG_HEADER);
+    headers.delete(HEADER_DOMAIN_PENDEK);
+    headers.delete(HEADER_KODE_PENDEK);
+    headers.delete(HEADER_QR_PENDEK);
     if (slugHost) headers.set(HOST_SLUG_HEADER, slugHost);
     return destination
       ? NextResponse.rewrite(destination, { request: { headers } })

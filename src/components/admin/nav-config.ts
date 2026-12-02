@@ -119,7 +119,7 @@ export const navigation: NavGroup[] = [
       // Satu baris untuk dua tab: Kiriman (email ke kotak masuk peserta) dan
       // Pengumuman (lonceng dan Dashboard saya). Alamatnya tetap
       // /admin/pengumuman supaya Terakhir dibuka dan Ctrl K lama tetap sampai.
-      { href: "/admin/pengumuman", label: "Messages", icon: Megaphone, description: "Email blasts, announcements on the event page bell, and automated emails.", alias: ["pesan peserta", "blast", "pengumuman", "undangan"] },
+      { href: "/admin/pengumuman", label: "Messages", icon: Megaphone, description: "Email blasts, announcements on the event page bell, automated emails, and short links.", alias: ["pesan peserta", "blast", "pengumuman", "undangan", "short link", "short links", "tautan pendek", "link pendek", "shortlink", "bitly", "qr link"] },
       // Paling bawah di Peserta: diatur sekali (siapa yang bisa masuk, apa yang
       // tampil), sedangkan Pesan peserta ditekan berkali-kali. Urutan ini menjaga
       // Pesan peserta tetap di atas lipatan layar 1280x588.

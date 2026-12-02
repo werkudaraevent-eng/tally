@@ -38,6 +38,7 @@ const PUBLIK: Record<string, { method: string[]; alasan: string }> = {
   "seat-map": { method: ["GET"], alasan: "denah kursi publik" },
   "seat-map/qr": { method: ["GET"], alasan: "denah kursi publik" },
   "seat-map/search": { method: ["GET"], alasan: "cari kursi publik" },
+  "tautan-pendek": { method: ["GET"], alasan: "membuka short link; hanya lewat proxy di host domain short link, header dari browser dibuang" },
   "undangan/buka": { method: ["POST"], alasan: "tandai undangan dibuka; dibatasi per IP" },
   "undangan/kirim-ulang": { method: ["POST"], alasan: "kirim ulang undangan; dibatasi per IP" },
   "undian/hp": { method: ["GET"], alasan: "jadwal Cahaya HP publik" },
