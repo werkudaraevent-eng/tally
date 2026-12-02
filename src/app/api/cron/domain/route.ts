@@ -3,6 +3,7 @@ import { apiError } from "@/lib/api";
 import { checkAndStore, type DomainRow } from "@/lib/domain-klien/simpan";
 import { domainReadiness } from "@/lib/domain-klien/situs";
 import { getSupabaseServiceClient } from "@/lib/supabase/service";
+import { periksaDomainPendek, type DomainPendekRow } from "@/lib/tautan-pendek/server";
 
 /**
  * Pemeriksa domain klien: pg_cron memanggilnya tiap 5 menit lewat pg_net
@@ -44,6 +45,18 @@ export async function POST(request: Request) {
   for (const row of giliran) {
     if (Date.now() > batas) break;
     const baru = await checkAndStore(kesiapan, row, null).catch(() => row);
+    hasil.push({ domain: baru.domain, status: baru.status });
+  }
+
+  const pendek = await getSupabaseServiceClient().from("short_domains").select("*");
+  const giliranPendek = ((pendek.error ? [] : pendek.data ?? []) as DomainPendekRow[]).filter((row) => {
+    const terakhir = row.last_checked_at ? new Date(row.last_checked_at).getTime() : 0;
+    if (row.status === "menunggu") return sekarang - new Date(row.created_at).getTime() < 72 * 60 * MENIT && sekarang - terakhir > 4 * MENIT;
+    return sekarang - terakhir > 29 * MENIT;
+  });
+  for (const row of giliranPendek) {
+    if (Date.now() > batas) break;
+    const baru = await periksaDomainPendek(kesiapan, row, null).catch(() => row);
     hasil.push({ domain: baru.domain, status: baru.status });
   }
   return Response.json({ checked: hasil.length, results: hasil });

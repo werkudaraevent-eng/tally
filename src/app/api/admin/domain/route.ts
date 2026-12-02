@@ -2,6 +2,7 @@ import { z } from "zod";
 import { requireRequestEvent } from "@/lib/auth/request-event";
 import { emailConfig, senderAddress } from "@/lib/email/client";
 import { normalizeDomain } from "@/lib/domain-klien/normalisasi";
+import { tabelBelumAda } from "@/lib/tautan-pendek/admin";
 import { checkAndStore, forgetDomainMap, readDomain, type DomainRow } from "@/lib/domain-klien/simpan";
 import { domainReadiness, productionSiteOrigin, tallyHosts } from "@/lib/domain-klien/situs";
 import { vercelDomains } from "@/lib/domain-klien/vercel";
@@ -92,6 +93,12 @@ export async function POST(request: Request) {
   const client = getSupabaseServiceClient();
   const { data: dipakai } = await client.from("event_domains").select("event_id").eq("domain", hasil.domain).maybeSingle();
   if (dipakai) return gagal("DOMAIN_TAKEN", "Another event on Tally already uses this domain. Use a different subdomain.", 409);
+  // Domain short link (Workspace > Domains) tidak boleh jadi domain acara:
+  // melepasnya dari acara akan mencabutnya dari Vercel dan mematikan semua
+  // short link. Tabel yang belum dimigrasi berarti belum ada domain short link.
+  const { data: pendek, error: galatPendek } = await client.from("short_domains").select("id").eq("domain", hasil.domain).maybeSingle();
+  if (galatPendek && !tabelBelumAda(galatPendek)) return gagal("INTERNAL_ERROR", "The domain could not be checked. Try again.", 500);
+  if (pendek) return gagal("DOMAIN_TAKEN", "This domain is used for short links (Workspace > Domains). Use a different subdomain.", 409);
 
   const tambah = await vercelDomains.add(kesiapan, hasil.domain);
   if (!tambah.ok) {

@@ -98,7 +98,7 @@ export function tingkatModul(izin: IzinPeran, key: KunciModul): Tingkat {
  * Halaman di dalam modul yang tetap milik panitia: Email otomatis memakai
  * setelan email seluruh acara (pengirim, gambar, preset), bukan isi pesan.
  */
-const HALAMAN_PEMILIK = ["/admin/pengumuman/otomatis"];
+const HALAMAN_PEMILIK = ["/admin/pengumuman/otomatis", "/admin/pengumuman/tautan"];
 
 /** Path halaman tanpa prefiks `/e/<slug>`. Null = tidak pernah untuk peran kustom. */
 export function modulHalaman(href: string): KunciModul | null {
